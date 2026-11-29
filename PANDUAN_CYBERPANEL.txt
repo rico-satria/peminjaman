@@ -10,7 +10,7 @@ PEMINJAMAN BARANG SMK SMTI PADANG - PANDUAN CYBERPANEL
    minimal 12 karakter. Username administrator adalah admin.
 6. Setelah instalasi, nonaktifkan kedua environment variable dan hapus atau
    blokir install.php. Pastikan folder sesi di luar public_html dapat ditulis PHP.
-7. Tambahkan aset melalui aplikasi. Akun tambahan belum dapat dibuat melalui UI.
+7. Tambahkan aset dan akun tambahan melalui menu admin di aplikasi.
 
 Instalasi hanya untuk database baru. Backup data sebelum deploy. Akun dan data
 contoh pada instalasi lama tidak otomatis dihapus atau diganti password-nya.

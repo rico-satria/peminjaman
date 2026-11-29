@@ -9,20 +9,28 @@ Aplikasi PHP–MySQL untuk peminjaman aset sementara dan jangka panjang.
 3. Buka `install.php` melalui HTTPS, masukkan token dan password admin baru minimal 12 karakter. Username awal adalah `admin`.
 4. Setelah selesai, nonaktifkan kedua environment variable dan hapus atau blokir akses `install.php`. Login dan tambahkan aset melalui halaman Data Aset.
 
-Installer hanya untuk database baru dan menolak instalasi jika tabel `users` sudah ada. Tidak ada akun atau transaksi contoh. Pengelolaan akun pengguna melalui antarmuka belum tersedia; akun tambahan harus dibuat secara aman oleh administrator database dengan password yang dihasilkan menggunakan `password_hash()` PHP.
+Installer hanya untuk database baru dan menolak instalasi jika tabel `users` sudah ada. Tidak ada akun atau transaksi contoh. Admin dapat membuat akun tambahan melalui menu **Pengguna**.
 
 ## Instalasi yang sudah ada
 
 Perubahan kode tidak mengubah password akun lama dan tidak membersihkan data contoh. **Ganti password atau nonaktifkan semua akun contoh** sebelum digunakan, dan periksa kesesuaian data aset dengan transaksi. Backup database sebelum deploy. Installer bukan alat migrasi atau reset.
 
+Aplikasi mencoba menambahkan role `guru` dan `pegawai` ke kolom `users.role` secara otomatis tanpa mengubah akun lama. Jika akun database aplikasi tidak memiliki izin `ALTER`, jalankan perintah berikut satu kali melalui administrator database, setelah backup:
+
+```sql
+ALTER TABLE users MODIFY role ENUM('admin','petugas','waka','kepala_tu','peminjam','guru','pegawai') NOT NULL;
+```
+
+Akun dengan role lama `peminjam` tetap berlaku dan memiliki akses peminjaman. Admin dapat mengedit, menonaktifkan, mengganti password, atau menghapus pengguna. Pengguna yang tercatat dalam riwayat peminjaman atau persetujuan tidak dapat dihapus; nonaktifkan akun tersebut untuk menjaga riwayat. Admin tidak dapat menghapus, menonaktifkan, atau mengubah role akun sendiri, dan admin aktif terakhir dilindungi. Penggantian password belum mencabut sesi login yang sudah aktif; menonaktifkan akun akan memblokir sesi pada permintaan berikutnya.
+
 ## Hak akses sementara
 
-- Admin: semua aksi staf.
-- Waka dan kepala TU: persetujuan atau penolakan.
-- Petugas: penambahan dan pengaturan aset, serah terima, serta penerimaan kembali.
-- Peminjam: katalog dan pengajuan serta riwayat pribadi.
+- Admin: seluruh menu dan aksi, termasuk melihat dan menambahkan pengguna.
+- Sarpras: penambahan dan pengaturan aset, serah terima, serta penerimaan kembali.
+- Waka dan Ka. Subag. TU: persetujuan atau penolakan.
+- Guru dan Pegawai: dashboard, katalog, pengajuan, dan riwayat pribadi.
 
-Semua staf dapat melihat data operasional dan laporan. Konfirmasikan pembagian ini dengan SOP sekolah sebelum digunakan.
+Semua role dapat mengajukan peminjaman. Semua staf dapat melihat data aset dan laporan; akses persetujuan dan serah terima dibatasi sesuai aksi di atas. Konfirmasikan pembagian ini dengan SOP sekolah sebelum digunakan.
 
 ## Keamanan dan batasan
 

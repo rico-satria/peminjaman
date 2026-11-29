@@ -64,6 +64,24 @@ try {
     http_response_code(503);
     die("<h2>Pembaruan database belum selesai</h2><p>Akun database memerlukan izin ALTER untuk menambahkan klasifikasi jenis peminjaman.</p>");
 }
+// Pertahankan peran lama peminjam, sambil menambahkan kategori akun baru.
+try {
+    $roleColumn = $pdo->query("SHOW COLUMNS FROM users LIKE 'role'")->fetch();
+    if ($roleColumn && (strpos($roleColumn['Type'], "'guru'") === false || strpos($roleColumn['Type'], "'pegawai'") === false)) {
+        $pdo->exec("ALTER TABLE users MODIFY role ENUM('admin','petugas','waka','kepala_tu','peminjam','guru','pegawai') NOT NULL");
+    }
+} catch (Throwable $e) {
+    // Jangan memblokir login jika akun database tidak memiliki izin ALTER.
+    error_log('Migrasi role pengguna gagal: ' . $e->getMessage());
+}
+function role_labels(): array
+{
+    return ['admin' => 'Admin', 'petugas' => 'Sarpras', 'waka' => 'Waka', 'kepala_tu' => 'Ka. Subag. TU', 'guru' => 'Guru', 'pegawai' => 'Pegawai'];
+}
+function role_label(string $role): string
+{
+    return role_labels()[$role] ?? ($role === 'peminjam' ? 'Peminjam (lama)' : $role);
+}
 function e(?string $v): string
 {
     return htmlspecialchars($v ?? "", ENT_QUOTES, "UTF-8");
