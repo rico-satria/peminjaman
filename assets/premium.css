@@ -1084,3 +1084,29 @@ thead th { background: #f7f1e8; color: #5b685f; }
   background: #28705a;
   color: #fff;
 }
+/* Aksi pengguna tetap sejajar tanpa gaya latar global pada details. */
+.user-actions {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.user-actions .user-edit {
+  background: transparent;
+  padding: 0;
+  line-height: normal;
+}
+.user-actions summary {
+  list-style: none;
+}
+.user-actions summary::-webkit-details-marker {
+  display: none;
+}
+.user-actions .user-edit[open] {
+  min-width: 230px;
+}
+.user-actions .user-edit .loan-form {
+  margin-top: 10px;
+}
+.user-actions > form {
+  margin: 0;
+}
