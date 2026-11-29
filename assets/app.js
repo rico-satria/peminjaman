@@ -1,13 +1,34 @@
 function filterRows(query) {
   const normalizedQuery = query.trim().toLocaleLowerCase("id-ID");
+  const availableOnly = document.querySelector('[data-availability="available"]')?.classList.contains("active");
 
   document.querySelectorAll("#filterable .catalog-card").forEach((card) => {
     const isMatch = card.innerText
       .toLocaleLowerCase("id-ID")
       .includes(normalizedQuery);
-    card.hidden = !isMatch;
+    card.hidden = !isMatch || (availableOnly && card.dataset.available !== "yes");
   });
 }
+
+document.querySelectorAll("[data-availability]").forEach((button) => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("[data-availability]").forEach((item) => item.classList.remove("active"));
+    button.classList.add("active");
+    filterRows(document.querySelector(".filters input")?.value || "");
+  });
+});
+
+document.querySelectorAll("[data-loan-filter]").forEach((button) => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("[data-loan-filter]").forEach((item) => item.classList.remove("active"));
+    button.classList.add("active");
+    document.querySelectorAll("tr[data-loan-status]").forEach((row) => {
+      const filter = button.dataset.loanFilter;
+      row.hidden = filter === "menunggu" ? row.dataset.loanStatus !== "menunggu" :
+        filter === "history" ? !["ditolak", "dikembalikan"].includes(row.dataset.loanStatus) : false;
+    });
+  });
+});
 
 const sidebar = document.getElementById("sidebar");
 const menuToggle = document.querySelector(".menu-toggle");

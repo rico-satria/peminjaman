@@ -1,26 +1,17 @@
 PEMINJAMAN BARANG SMK SMTI PADANG - PANDUAN CYBERPANEL
 ========================================================
 
-Database yang sudah dikonfigurasi:
-- Host     : localhost
-- Port     : 3306
-- Database : pemi_peminjaman_bmn
-- Username : pemi_peminjaman_app
+1. Buat database dan akun database di CyberPanel.
+2. Unggah aplikasi, salin config.example.php menjadi config.php, dan isi koneksi database.
+3. Pilih PHP 8.2 dan pastikan HTTPS aktif.
+4. Atur environment PHP PEMINJAMAN_INSTALL_ENABLED=1 dan PEMINJAMAN_INSTALL_TOKEN
+   dengan token acak rahasia minimal 32 karakter. Jangan menaruh token di Git.
+5. Buka https://DOMAIN-ANDA/install.php, isi token dan password admin baru
+   minimal 12 karakter. Username administrator adalah admin.
+6. Setelah instalasi, nonaktifkan kedua environment variable dan hapus atau
+   blokir install.php. Pastikan folder sesi di luar public_html dapat ditulis PHP.
+7. Tambahkan aset melalui aplikasi. Akun tambahan belum dapat dibuat melalui UI.
 
-LANGKAH INSTALASI
-1. Ekstrak seluruh isi folder aplikasi ke public_html domain/subdomain.
-   Pastikan index.php berada langsung di public_html, bukan di dalam folder ganda.
-2. Buka File Manager CyberPanel, lalu edit config.php.
-3. Ganti teks GANTI_DENGAN_PASSWORD_DATABASE dengan password database yang dibuat di CyberPanel.
-   Pertahankan tanda kutip tunggal di kiri dan kanannya.
-4. Pilih PHP 8.2 untuk domain/subdomain.
-5. Buka https://DOMAIN-ANDA/install.php lalu klik Instal Aplikasi.
-6. Setelah berhasil, buka halaman login dan uji akun administrator.
-7. Hapus atau ganti nama install.php setelah instalasi selesai.
-8. Ganti seluruh password akun contoh sebelum aplikasi digunakan secara nyata.
-
-CATATAN
-- Installer hanya memakai database yang sudah dibuat di CyberPanel.
-- Installer tidak membuat database baru.
-- Installer menolak dijalankan kembali jika tabel aplikasi sudah ada.
-- Jangan mengunggah paket dengan config.php yang sudah berisi password ke tempat publik.
+Instalasi hanya untuk database baru. Backup data sebelum deploy. Akun dan data
+contoh pada instalasi lama tidak otomatis dihapus atau diganti password-nya.
+Lihat README.md untuk hak akses dan keterbatasan.

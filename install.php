@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+// Instalasi hanya boleh diaktifkan sementara melalui konfigurasi server.
+if (getenv('PEMINJAMAN_INSTALL_ENABLED') !== '1') {
+    http_response_code(404);
+    exit('Tidak ditemukan.');
+}
 $config = require __DIR__ . "/config.php";
 $done = "";
 $error = "";
@@ -33,6 +38,12 @@ try {
         ->fetchColumn();
 
     if ($_SERVER["REQUEST_METHOD"] === "POST") {
+        $token = getenv('PEMINJAMAN_INSTALL_TOKEN');
+        if (!$token || strlen($token) < 32 || !hash_equals($token, $_POST['install_token'] ?? '')) {
+            throw new RuntimeException('Token instalasi tidak valid.');
+        }
+        $adminPassword = $_POST['admin_password'] ?? '';
+        if (strlen($adminPassword) < 12) { throw new RuntimeException('Password admin minimal 12 karakter.'); }
         if ($tableExists) {
             throw new RuntimeException(
                 "Aplikasi sudah terinstal. Installer tidak menjalankan reset untuk melindungi data.",
@@ -44,53 +55,8 @@ try {
                 (string) file_get_contents(__DIR__ . "/database/schema.sql"),
             );
 
-            $users = [
-                ["Administrator", "admin", "Admin123!", "admin", "Sarpras"],
-                [
-                    "Petugas Sarpras",
-                    "sarpras",
-                    "Sarpras123!",
-                    "petugas",
-                    "Sarpras",
-                ],
-                ["Waka Sarpras", "waka", "Waka123!", "waka", "Waka Sarpras"],
-                [
-                    "Kepala Tata Usaha",
-                    "katu",
-                    "TU123!",
-                    "kepala_tu",
-                    "Tata Usaha",
-                ],
-                [
-                    "Rina Susanti",
-                    "guru",
-                    "Guru123!",
-                    "peminjam",
-                    "Teknik Kimia Industri",
-                ],
-                [
-                    "Budi Pratama",
-                    "tendik",
-                    "Guru123!",
-                    "peminjam",
-                    "Tata Usaha",
-                ],
-            ];
-
-            $statement = $pdo->prepare(
-                "INSERT INTO users(name,username,password,role,unit) VALUES(?,?,?,?,?)",
-            );
-            foreach ($users as $account) {
-                $account[2] = password_hash($account[2], PASSWORD_DEFAULT);
-                $statement->execute($account);
-            }
-
-            $pdo->exec("INSERT INTO loans(loan_no,user_id,asset_id,loan_type,purpose,start_date,due_date,status,approver_note,checkout_condition,approved_by,checkout_at,returned_at,return_condition) VALUES
-                ('PJM/2026/0001',5,1,'jangka_panjang','Menunjang pembelajaran dan administrasi guru','2026-07-01','2027-06-30','dipinjam','Disetujui untuk satu tahun','Baik; kelengkapan lengkap',3,'2026-07-01 09:10:00',NULL,NULL),
-                ('PJM/2026/0002',6,3,'sementara','Presentasi rapat evaluasi','2026-09-19','2026-09-20','dipinjam','Dikembalikan setelah rapat','Baik; HDMI dan remote lengkap',2,'2026-09-19 08:15:00',NULL,NULL),
-                ('PJM/2026/0003',5,5,'jangka_panjang','Printer untuk ruang program keahlian','2026-09-25','2027-09-24','disetujui','Menunggu serah terima',NULL,4,NULL,NULL,NULL),
-                ('PJM/2026/0004',6,6,'sementara','Dokumentasi kegiatan sekolah','2026-09-23','2026-09-23','menunggu',NULL,NULL,NULL,NULL,NULL,NULL),
-                ('PJM/2026/0005',5,4,'sementara','Kegiatan sosialisasi siswa baru','2026-08-02','2026-08-02','dikembalikan','Disetujui','Baik',2,'2026-08-02 07:30:00','2026-08-02 15:20:00','Baik dan lengkap')");
+            $statement = $pdo->prepare("INSERT INTO users(name,username,password,role,unit) VALUES(?,?,?,?,?)");
+            $statement->execute(['Administrator','admin',password_hash($adminPassword, PASSWORD_DEFAULT),'admin','Sarpras']);
 
             $done =
                 "Instalasi berhasil. Hapus atau ganti nama install.php setelah menguji login.";
@@ -127,6 +93,8 @@ try {
     <?php else: ?>
         <p class="muted">Database terhubung. Klik tombol berikut untuk membuat tabel dan data awal.</p>
         <form method="post">
+            <label>Token instalasi<input type="password" name="install_token" required></label>
+            <label>Password admin (minimal 12 karakter)<input type="password" name="admin_password" minlength="12" required></label>
             <button class="btn primary full" type="submit">Instal Aplikasi</button>
         </form>
     <?php endif; ?>

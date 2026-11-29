@@ -70,9 +70,22 @@ function e(?string $v): string
 }
 function user(): ?array
 {
+    global $pdo;
     $u = $_SESSION["peminjaman_user"] ?? null;
     if (!is_array($u) || !isset($u["id"], $u["name"], $u["role"])) {
         return null;
+    }
+    static $checked = false;
+    if (!$checked) {
+        $checked = true;
+        $st = $pdo->prepare('SELECT id,name,username,role,unit,active FROM users WHERE id=?');
+        $st->execute([$u['id']]);
+        $u = $st->fetch();
+        if (!$u || !$u['active']) {
+            unset($_SESSION['peminjaman_user']);
+            return null;
+        }
+        $_SESSION['peminjaman_user'] = $u;
     }
     return $u;
 }
@@ -93,7 +106,7 @@ function csrf(): string
 }
 function check_csrf(): void
 {
-    if (!hash_equals($_SESSION["csrf"] ?? "", $_POST["csrf"] ?? "")) {
+    if (empty($_SESSION['csrf']) || !is_string($_POST['csrf'] ?? null) || !hash_equals($_SESSION["csrf"], $_POST["csrf"])) {
         http_response_code(419);
         die("Sesi formulir tidak valid. Muat ulang halaman.");
     }

@@ -1,43 +1,31 @@
 # Peminjaman Barang SMK SMTI Padang
 
-Aplikasi dinamis PHP–MySQL untuk peminjaman aset sementara dan jangka panjang.
+Aplikasi PHP–MySQL untuk peminjaman aset sementara dan jangka panjang.
 
-## Pemisahan jenis peminjaman
+## Instalasi baru
 
-Sidebar memisahkan seluruh alur menjadi **Peminjaman Sementara** dan **Peminjaman Jangka Panjang**. Setiap kelompok mempunyai katalog, formulir pengajuan, riwayat, persetujuan, dan serah terima sendiri. Kolom `assets.loan_scope` menentukan apakah aset tersedia untuk `sementara`, `jangka_panjang`, `keduanya`, atau `tidak_dipinjamkan`. Instalasi lama dimigrasikan otomatis tanpa menghapus transaksi.
+1. Buat database MySQL kosong dan akun database. Salin `config.example.php` ke `config.php` dan isi konfigurasi.
+2. Atur environment PHP/server `PEMINJAMAN_INSTALL_ENABLED=1` dan `PEMINJAMAN_INSTALL_TOKEN` dengan token acak rahasia minimal 32 karakter. Jangan simpan token di repository.
+3. Buka `install.php` melalui HTTPS, masukkan token dan password admin baru minimal 12 karakter. Username awal adalah `admin`.
+4. Setelah selesai, nonaktifkan kedua environment variable dan hapus atau blokir akses `install.php`. Login dan tambahkan aset melalui halaman Data Aset.
 
-## Konfigurasi
+Installer hanya untuk database baru dan menolak instalasi jika tabel `users` sudah ada. Tidak ada akun atau transaksi contoh. Pengelolaan akun pengguna melalui antarmuka belum tersedia; akun tambahan harus dibuat secara aman oleh administrator database dengan password yang dihasilkan menggunakan `password_hash()` PHP.
 
-Salin `config.example.php` menjadi `config.php`, lalu isi koneksi database sesuai lingkungan server. `config.php` sengaja tidak disimpan di Git agar password database tidak ikut terunggah.
+## Instalasi yang sudah ada
 
-Versi 1.2 Taste Edition meningkatkan kualitas visual dan aksesibilitas tanpa mengubah alur transaksi: hierarki tipografi lebih tegas, warna institusional yang konsisten, kepadatan dashboard yang lebih efisien, fokus keyboard, respons mobile dengan backdrop, serta dukungan reduced motion.
+Perubahan kode tidak mengubah password akun lama dan tidak membersihkan data contoh. **Ganti password atau nonaktifkan semua akun contoh** sebelum digunakan, dan periksa kesesuaian data aset dengan transaksi. Backup database sebelum deploy. Installer bukan alat migrasi atau reset.
 
-## Instalasi XAMPP
+## Hak akses sementara
 
-1. Ekstrak folder ke `C:\xampp\htdocs\peminjaman-barang-smti`.
-2. Jalankan Apache dan MySQL dari XAMPP Control Panel.
-3. Buka `http://localhost/peminjaman-barang-smti/install.php`.
-4. Klik **Instal / Reset Data Contoh**.
-5. Masuk melalui `http://localhost/peminjaman-barang-smti/`.
+- Admin: semua aksi staf.
+- Waka dan kepala TU: persetujuan atau penolakan.
+- Petugas: penambahan dan pengaturan aset, serah terima, serta penerimaan kembali.
+- Peminjam: katalog dan pengajuan serta riwayat pribadi.
 
-Jika MySQL Anda memakai kata sandi, sesuaikan `config.php` terlebih dahulu.
+Semua staf dapat melihat data operasional dan laporan. Konfirmasikan pembagian ini dengan SOP sekolah sebelum digunakan.
 
-## Akun contoh
+## Keamanan dan batasan
 
-| Peran | Username | Password |
-|---|---|---|
-| Admin | admin | Admin123! |
-| Petugas Sarpras | sarpras | Sarpras123! |
-| Waka Sarpras | waka | Waka123! |
-| Kepala Tata Usaha | katu | TU123! |
-| Guru | guru | Guru123! |
-| Tendik | tendik | Guru123! |
+Password di-hash; pengajuan menggunakan transaksi dan penguncian aset; formulir POST utama memakai CSRF. Login dibatasi lima kegagalan per alamat IP selama 15 menit; pengguna di jaringan yang sama berbagi batas ini. Folder sesi privat harus dapat ditulis PHP dan dibersihkan sesuai kebijakan server. Gunakan HTTPS dan backup berkala.
 
-## Catatan keamanan
-
-- Kata sandi disimpan menggunakan `password_hash`.
-- Query input menggunakan prepared statement.
-- Formulir transaksi dilindungi token CSRF.
-- Aplikasi memakai nama sesi khusus agar tidak bertabrakan dengan aplikasi PHP lain di localhost.
-- Ganti seluruh kata sandi contoh sebelum digunakan secara nyata.
-- Setelah instalasi selesai, hapus atau ganti nama `install.php`.
+Pemindaian QR belum tersedia. Pencatatan kondisi barang saat serah terima dan pengembalian wajib diisi petugas; perubahan status kondisi aset belum otomatis. Validasi durasi maksimal peminjaman belum diterapkan karena kebijakannya belum ditentukan.
