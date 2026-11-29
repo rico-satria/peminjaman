@@ -30,6 +30,17 @@ document.querySelectorAll("[data-loan-filter]").forEach((button) => {
   });
 });
 
+document.querySelectorAll("[data-open-user-dialog]").forEach((button) => {
+  button.addEventListener("click", () => {
+    const dialog = document.getElementById(button.dataset.openUserDialog);
+    if (dialog && !dialog.open) dialog.showModal();
+  });
+});
+
+document.querySelectorAll("[data-close-user-dialog]").forEach((button) => {
+  button.addEventListener("click", () => button.closest("dialog")?.close());
+});
+
 const sidebar = document.getElementById("sidebar");
 const menuToggle = document.querySelector(".menu-toggle");
 
