@@ -96,13 +96,15 @@ function user(): ?array
     static $checked = false;
     if (!$checked) {
         $checked = true;
-        $st = $pdo->prepare('SELECT id,name,username,role,unit,active FROM users WHERE id=?');
+        $st = $pdo->prepare('SELECT id,name,username,role,unit,active,password FROM users WHERE id=?');
         $st->execute([$u['id']]);
         $u = $st->fetch();
-        if (!$u || !$u['active']) {
+        if (!$u || !$u['active'] || !isset($_SESSION['password_version']) || !hash_equals($_SESSION['password_version'], hash('sha256', $u['password']))) {
             unset($_SESSION['peminjaman_user']);
+            unset($_SESSION['password_version']);
             return null;
         }
+        unset($u['password']);
         $_SESSION['peminjaman_user'] = $u;
     }
     return $u;

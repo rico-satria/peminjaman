@@ -21,7 +21,7 @@ Aplikasi mencoba menambahkan role `guru` dan `pegawai` ke kolom `users.role` sec
 ALTER TABLE users MODIFY role ENUM('admin','petugas','waka','kepala_tu','peminjam','guru','pegawai') NOT NULL;
 ```
 
-Akun dengan role lama `peminjam` tetap berlaku dan memiliki akses peminjaman. Admin dapat mengedit, menonaktifkan, mengganti password, atau menghapus pengguna. Pengguna yang tercatat dalam riwayat peminjaman atau persetujuan tidak dapat dihapus; nonaktifkan akun tersebut untuk menjaga riwayat. Admin tidak dapat menghapus, menonaktifkan, atau mengubah role akun sendiri, dan admin aktif terakhir dilindungi. Penggantian password belum mencabut sesi login yang sudah aktif; menonaktifkan akun akan memblokir sesi pada permintaan berikutnya.
+Akun dengan role lama `peminjam` tetap berlaku dan memiliki akses peminjaman. Admin dapat mengedit, menonaktifkan, mengganti password, atau menghapus pengguna. Pengguna yang tercatat dalam riwayat peminjaman atau persetujuan tidak dapat dihapus; nonaktifkan akun tersebut untuk menjaga riwayat. Admin tidak dapat menghapus, menonaktifkan, atau mengubah role akun sendiri, dan admin aktif terakhir dilindungi. Penggantian password atau penonaktifan akun memblokir sesi lain pada permintaan berikutnya. Setelah pembaruan ini seluruh pengguna perlu login kembali sekali.
 
 ## Hak akses sementara
 
@@ -36,4 +36,4 @@ Semua role dapat mengajukan peminjaman. Semua staf dapat melihat data aset dan l
 
 Password di-hash; pengajuan menggunakan transaksi dan penguncian aset; formulir POST utama memakai CSRF. Login dibatasi lima kegagalan per alamat IP selama 15 menit; pengguna di jaringan yang sama berbagi batas ini. Folder sesi privat harus dapat ditulis PHP dan dibersihkan sesuai kebijakan server. Gunakan HTTPS dan backup berkala.
 
-Pemindaian QR belum tersedia. Pencatatan kondisi barang saat serah terima dan pengembalian wajib diisi petugas; perubahan status kondisi aset belum otomatis. Validasi durasi maksimal peminjaman belum diterapkan karena kebijakannya belum ditentukan.
+Pengingat tersedia di dalam aplikasi dan dihitung saat halaman dibuka, bukan dikirim melalui email. Pengembalian dengan kondisi selain baik menempatkan aset dalam perawatan; petugas dapat mencatat perbaikan melalui detail aset. Laporan mendukung filter dan ekspor CSV; PDF dapat dibuat melalui fungsi cetak browser. Pemindaian QR, reservasi berdasarkan tanggal, dan pengajuan beberapa barang sekaligus belum tersedia. Validasi durasi maksimal peminjaman belum diterapkan karena kebijakannya belum ditentukan.

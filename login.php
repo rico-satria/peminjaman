@@ -15,7 +15,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   $st=$pdo->prepare('SELECT * FROM users WHERE username=? AND active=1');$st->execute([trim($_POST['username']??'')]);$u=$st->fetch();
   if($u && password_verify($_POST['password']??'',$u['password'])){
    $data=['count'=>0,'until'=>0]; ftruncate($lock,0);rewind($lock);fwrite($lock,json_encode($data));fflush($lock);flock($lock,LOCK_UN);fclose($lock);
-   unset($u['password']);$_SESSION['peminjaman_user']=$u;session_regenerate_id(true);header('Location:index.php');exit;
+   $_SESSION['password_version']=hash('sha256',$u['password']);unset($u['password']);$_SESSION['peminjaman_user']=$u;session_regenerate_id(true);header('Location:index.php');exit;
   }
   $data['count']++; if($data['count']>=5) $data['until']=time()+900;
   $error='Nama pengguna atau kata sandi salah.';
