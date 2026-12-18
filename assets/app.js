@@ -1,21 +1,45 @@
+const availability = document.getElementById('readyOnly');
 function filterRows(query) {
-  const normalizedQuery = query.trim().toLocaleLowerCase("id-ID");
-  const availableOnly = document.querySelector('[data-availability="available"]')?.classList.contains("active");
-
-  document.querySelectorAll("#filterable .catalog-card").forEach((card) => {
-    const isMatch = card.innerText
-      .toLocaleLowerCase("id-ID")
-      .includes(normalizedQuery);
-    card.hidden = !isMatch || (availableOnly && card.dataset.available !== "yes");
+  const term = query.trim().toLocaleLowerCase('id-ID');
+  const onlyReady = availability.getAttribute('aria-pressed') === 'true';
+  let count = 0;
+  document.querySelectorAll('#filterable .asset-line').forEach(row => {
+    row.hidden = (onlyReady && row.dataset.available !== 'yes') ||
+      !row.textContent.toLocaleLowerCase('id-ID').includes(term);
+    if (!row.hidden) count++;
+  });
+  document.getElementById('noMatches').hidden = count > 0;
+}
+if (availability) {
+  filterRows('');
+  availability.addEventListener('click', () => {
+    const pressed = availability.getAttribute('aria-pressed') === 'true';
+    availability.setAttribute('aria-pressed', String(!pressed));
+    filterRows(document.querySelector('.filters input').value);
   });
 }
 
-document.querySelectorAll("[data-availability]").forEach((button) => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll("[data-availability]").forEach((item) => item.classList.remove("active"));
-    button.classList.add("active");
-    filterRows(document.querySelector(".filters input")?.value || "");
+document.addEventListener('click', event => {
+  document.querySelectorAll('.fly[open]').forEach(menu => {
+    if (!menu.contains(event.target)) menu.open = false;
   });
+});
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  document.querySelectorAll('.fly[open]').forEach(menu => {
+    menu.open = false;
+    menu.querySelector('summary').focus();
+  });
+});
+
+// Use the same headings for stacked rows on narrow screens.
+document.querySelectorAll('.table-wrap table').forEach(table => {
+  const headings = [...table.querySelectorAll('thead th')].map(th => th.textContent.trim());
+  if (!headings.length) return;
+  table.querySelectorAll('tbody tr').forEach(row => {
+    [...row.cells].forEach((cell, i) => { cell.dataset.heading = headings[i] || ''; });
+  });
+  table.classList.add('responsive');
 });
 
 document.querySelectorAll("[data-loan-filter]").forEach((button) => {
@@ -41,81 +65,3 @@ document.querySelectorAll("[data-close-user-dialog]").forEach((button) => {
   button.addEventListener("click", () => button.closest("dialog")?.close());
 });
 
-const sidebar = document.getElementById("sidebar");
-const menuToggle = document.querySelector(".menu-toggle");
-
-if (sidebar && menuToggle) {
-  const scrim = document.createElement("button");
-  scrim.type = "button";
-  scrim.className = "sidebar-scrim";
-  scrim.setAttribute("aria-label", "Tutup menu navigasi");
-  document.body.appendChild(scrim);
-
-  const setSidebarOpen = (isOpen) => {
-    sidebar.classList.toggle("open", isOpen);
-    scrim.classList.toggle("open", isOpen);
-    menuToggle.setAttribute("aria-expanded", String(isOpen));
-  };
-
-  menuToggle.setAttribute("aria-label", "Buka menu navigasi");
-  menuToggle.setAttribute("aria-controls", "sidebar");
-  menuToggle.setAttribute("aria-expanded", "false");
-  menuToggle.removeAttribute("onclick");
-  menuToggle.addEventListener("click", () =>
-    setSidebarOpen(!sidebar.classList.contains("open")),
-  );
-  scrim.addEventListener("click", () => setSidebarOpen(false));
-  sidebar
-    .querySelectorAll("a")
-    .forEach((link) =>
-      link.addEventListener("click", () => setSidebarOpen(false)),
-    );
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") setSidebarOpen(false);
-  });
-}
-
-const profile = document.querySelector(".profile");
-
-if (profile) {
-  const profileMenu = profile.querySelector(".profile-menu");
-
-  profile.setAttribute("role", "button");
-  profile.setAttribute("tabindex", "0");
-  profile.setAttribute("aria-haspopup", "menu");
-  profile.setAttribute("aria-expanded", "false");
-
-  const setProfileOpen = (isOpen) => {
-    profile.classList.toggle("open", isOpen);
-    profile.setAttribute("aria-expanded", String(isOpen));
-  };
-
-  profile.addEventListener("click", (event) => {
-    if (event.target.closest(".profile-menu")) return;
-    event.stopPropagation();
-    setProfileOpen(!profile.classList.contains("open"));
-  });
-
-  profile.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      setProfileOpen(!profile.classList.contains("open"));
-    }
-    if (event.key === "Escape") {
-      setProfileOpen(false);
-      profile.focus();
-    }
-  });
-
-  if (profileMenu) {
-    profileMenu.setAttribute("role", "menu");
-    profileMenu.querySelectorAll("a").forEach((link) => {
-      link.setAttribute("role", "menuitem");
-    });
-  }
-
-  document.addEventListener("click", (event) => {
-    if (!profile.contains(event.target)) setProfileOpen(false);
-  });
-}
