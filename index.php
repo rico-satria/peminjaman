@@ -172,6 +172,8 @@ $pending=array_sum($pendingCounts);$mine=array_sum($mineCounts);
 $titles=['dashboard'=>['LAYANAN SARANA & PRASARANA','Dashboard'],'catalog'=>['DAFTAR ASET','Katalog '.$loanLabel],'request'=>['FORMULIR ONLINE','Ajukan Peminjaman '.$loanLabel],'my'=>['TRANSAKSI','Peminjaman '.$loanLabel.' Saya'],'approval'=>['VERIFIKASI PETUGAS','Persetujuan '.$loanLabel],'handover'=>['PROSES BARANG','Serah Terima '.$loanLabel],'assets'=>['INVENTARIS','Data Aset'],'reports'=>['REKAPITULASI','Laporan'],'users'=>['ADMINISTRASI','Pengguna'],'profile'=>['AKUN','Ganti Password'],'asset_history'=>['INVENTARIS','Riwayat Aset'],'notifications'=>['INFORMASI','Pengingat']];$title=$titles[$page]??['LAYANAN','Dashboard'];
 $initials='';foreach(explode(' ',user()['name']) as $word)$initials.=strtoupper(substr($word,0,1));$initials=substr($initials,0,2);
 $managePages = ['approval','handover','assets','reports','users','asset_history'];
+$keyword = $page==='catalog' && is_string($_GET['q']??null) ? trim($_GET['q']) : '';
+$searchSuffix = $keyword!=='' ? '&amp;q='.rawurlencode($keyword) : '';
 $chooseType = in_array($page,['my','approval','handover','catalog','request'],true);
 ?>
 <!doctype html>
@@ -180,29 +182,36 @@ $chooseType = in_array($page,['my','approval','handover','catalog','request'],tr
 <title><?=e($title[1])?> · <?=e($config['app_name'])?></title>
 <link rel="stylesheet" href="assets/style.css?v=20261013-warm2">
 <link rel="stylesheet" href="assets/premium.css?v=20261129-user-modal">
-<link rel="stylesheet" href="assets/dashboard.css?v=20261219">
+<link rel="stylesheet" href="assets/dashboard.css?v=20261219-blue1">
 </head><body>
+<nav class="rail" aria-label="Navigasi utama">
+  <button type="button" id="railButton" aria-expanded="false" aria-label="Perluas menu"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span>Tutup menu</span></button>
+  <a href="?page=dashboard&amp;type=<?=$loanType?>" title="Beranda" aria-label="Beranda" class="<?=$page==='dashboard'?'current':''?>"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>Beranda</span></a>
+  <a href="?page=catalog&amp;type=<?=$loanType?>" title="Katalog barang" aria-label="Katalog barang" class="<?=$page==='catalog'?'current':''?>"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10"/></svg><span>Katalog barang</span></a>
+  <a href="?page=request&amp;type=<?=$loanType?>" title="Ajukan pinjaman" aria-label="Ajukan pinjaman" class="<?=$page==='request'?'current':''?>"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 12h16M12 4v16"/></svg><span>Ajukan pinjaman</span></a>
+  <a href="?page=my&amp;type=<?=$loanType?>" title="Peminjaman saya" aria-label="Peminjaman saya" class="<?=$page==='my'?'current':''?>"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7h18l-4-4M21 17H3l4 4"/></svg><span>Peminjaman saya</span></a>
+  <?php if($canApprove):?>
+  <a href="?page=approval&amp;type=<?=$loanType?>" title="Persetujuan" aria-label="Persetujuan" class="<?=$page==='approval'?'current':''?>"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 12l5 5L20 6"/></svg><span>Persetujuan</span></a>
+  <?php endif?>
+  <?php if($canHandover):?>
+  <a href="?page=handover&amp;type=<?=$loanType?>" title="Serah terima" aria-label="Serah terima" class="<?=$page==='handover'?'current':''?>"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 5h16v16H4zM8 2v6M16 2v6M4 11h16"/></svg><span>Serah terima</span></a>
+  <?php endif?>
+  <?php if($isStaff):?>
+  <a href="?page=assets&amp;type=<?=$loanType?>" title="Data aset" aria-label="Data aset" class="<?=$page==='assets'?'current':''?>"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 5h18v14H3zM7 10h10M7 14h5"/></svg><span>Data aset</span></a>
+  <?php endif?>
+  <?php if($isStaff):?>
+  <a href="?page=reports&amp;type=<?=$loanType?>" title="Laporan" aria-label="Laporan" class="<?=$page==='reports'?'current':''?>"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20V9M11 20V4M18 20v-7"/></svg><span>Laporan</span></a>
+  <?php endif?>
+  <?php if(can(['admin'])):?>
+  <a href="?page=users&amp;type=<?=$loanType?>" title="Pengguna" aria-label="Pengguna" class="<?=$page==='users'?'current':''?>"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M5 21v-3a7 5 0 0 1 14 0v3M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0"/></svg><span>Pengguna</span></a>
+  <?php endif?>
+</nav>
 <header class="mast">
   <div class="bar">
     <a class="school" href="?page=dashboard&amp;type=<?=$loanType?>">
       <img src="assets/logo-smti-padang.png" alt="" width="42" height="42">
       <span><b>Peminjaman Barang</b><small>SMK SMTI Padang</small></span>
     </a>
-    <nav class="main-nav" aria-label="Navigasi utama">
-      <a class="<?=$page==='dashboard'?'current':''?>" href="?page=dashboard&amp;type=<?=$loanType?>">Agenda</a>
-      <a class="<?=$page==='catalog'?'current':''?>" href="?page=catalog&amp;type=<?=$loanType?>">Katalog</a>
-      <a class="<?=$page==='my'?'current':''?>" href="?page=my&amp;type=<?=$loanType?>">Peminjaman saya</a>
-      <?php if($isStaff):?>
-      <details class="fly"><summary class="<?=in_array($page,$managePages,true)?'current':''?>">Kelola</summary>
-        <div>
-          <?php if($canApprove):?><a href="?page=approval&amp;type=<?=$loanType?>">Persetujuan (<?=$pending?>)</a><?php endif?>
-          <?php if($canHandover):?><a href="?page=handover&amp;type=<?=$loanType?>">Serah terima</a><?php endif?>
-          <a href="?page=assets">Data aset</a><a href="?page=reports">Laporan</a>
-          <?php if(can(['admin'])):?><a href="?page=users">Pengguna</a><?php endif?>
-        </div>
-      </details>
-      <?php endif?>
-    </nav>
     <a href="?page=notifications&amp;type=<?=$loanType?>" class="bell" aria-label="Pengingat"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7h18l-4-4M21 17H3l4 4"/></svg></a>
     <details class="fly account"><summary aria-label="Profil"><?=e($initials)?></summary>
       <div><strong><?=e(user()['name'])?></strong><small><?=e(role_label(user()['role']))?> · <?=e(user()['unit'])?></small>
@@ -211,7 +220,7 @@ $chooseType = in_array($page,['my','approval','handover','catalog','request'],tr
   </div>
 </header>
 <nav class="dock" aria-label="Menu HP">
-  <a class="<?=$page==='dashboard'?'current':''?>" href="?page=dashboard&amp;type=<?=$loanType?>"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg> Agenda</a>
+  <a class="<?=$page==='dashboard'?'current':''?>" href="?page=dashboard&amp;type=<?=$loanType?>"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg> Beranda</a>
   <a class="<?=$page==='catalog'?'current':''?>" href="?page=catalog&amp;type=<?=$loanType?>"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10"/></svg> Katalog</a>
   <a class="<?=$page==='my'?'current':''?>" href="?page=my&amp;type=<?=$loanType?>"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M4 12l5 5L20 6"/></svg> Pinjaman</a>
   <details class="fly"><summary class="<?=in_array($page,$managePages,true)?'current':''?>"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg> Menu</summary><div>
@@ -228,8 +237,8 @@ $chooseType = in_array($page,['my','approval','handover','catalog','request'],tr
 <?php if($flash):?><div class="alert <?=e($flash[1])?>"><?=e($flash[0])?></div><?php endif?>
 <?php if($chooseType):?>
 <nav class="period" aria-label="Jenis peminjaman">
-  <a class="<?=$loanType==='sementara'?'current':''?>" href="?page=<?=e($page)?>&amp;type=sementara">Sementara</a>
-  <a class="<?=$loanType==='jangka_panjang'?'current':''?>" href="?page=<?=e($page)?>&amp;type=jangka_panjang">Jangka panjang</a>
+  <a class="<?=$loanType==='sementara'?'current':''?>" href="?page=<?=e($page)?>&amp;type=sementara<?=$searchSuffix?>">Sementara</a>
+  <a class="<?=$loanType==='jangka_panjang'?'current':''?>" href="?page=<?=e($page)?>&amp;type=jangka_panjang<?=$searchSuffix?>">Jangka panjang</a>
 </nav>
 <?php endif?>
 <?php if($page==='dashboard'):
@@ -266,15 +275,28 @@ $requests = $pdo->query("SELECT a.name,u.name borrower,l.status,l.loan_type".$lo
     ($canApprove?" WHERE l.status='menunggu'":" WHERE l.user_id=".(int)user()['id']).
     " ORDER BY l.created_at DESC,l.id DESC LIMIT 4")->fetchAll();
 ?>
-<div class="agenda-title">
-  <div><small><?=$days[$now->format('w')]?>, <?=$now->format('j')?> <?=$months[$now->format('n')]?> <?=$now->format('Y')?></small>
-    <h1>Agenda peminjaman</h1></div>
-  <details class="fly start"><summary class="primary">＋ Ajukan pinjaman</summary>
-    <div><a href="?page=request&amp;type=sementara">Sementara</a><a href="?page=request&amp;type=jangka_panjang">Jangka panjang</a></div>
-  </details>
-</div>
+<section class="discover">
+  <div><h1>Mau pinjam apa?</h1>
+    <p>Cari barang sekolah yang tersedia untuk kegiatan Anda.</p>
+    <form method="get">
+      <input type="hidden" name="page" value="catalog">
+      <input type="hidden" name="type" value="<?=$loanType?>">
+      <label><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M18 18l4 4M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0"/></svg><input type="search" name="q" maxlength="120" aria-label="Cari barang" placeholder="Cari nama atau kode barang"></label>
+      <button class="primary" type="submit">Buka katalog</button>
+    </form>
+  </div>
+  <img src="assets/loan-art.svg" class="loan-art" alt="">
+</section>
+<dl class="inventory">
+  <div><dt>Total aset</dt><dd><?=(int)$assetsSummary['total']?></dd></div>
+  <div><dt>Tersedia</dt><dd><?=(int)$assetsSummary['ready_count']?></dd></div>
+  <div><dt>Dipinjam</dt><dd><?=(int)$loanSummary['borrowed_count']?></dd></div>
+  <div><dt>Terlambat</dt><dd><?=(int)$loanSummary['late_count']?></dd></div>
+</dl>
+<?php if($assetsSummary['maintenance_count']):?><p class="muted"><?=(int)$assetsSummary['maintenance_count']?> aset rusak atau dalam perawatan.</p><?php endif?>
 <div class="agenda">
   <section>
+    <details class="calendar" <?=$selected?'open':''?>><summary>Filter tanggal pengembalian</summary>
     <nav class="week" aria-label="Jadwal minggu ini">
       <?php foreach($dates as $i=>$day):?>
         <a href="?page=dashboard&amp;type=<?=$loanType?>&amp;day=<?=$day?>" class="<?=($selected??$now->format('Y-m-d'))===$day?'chosen':''?>"
@@ -282,7 +304,7 @@ $requests = $pdo->query("SELECT a.name,u.name borrower,l.status,l.loan_type".$lo
           <?=$weekdays[$i]?><b><?=(int)substr($day,8)?></b><?php if(isset($counts[$day])):?><i></i><?php endif?>
         </a>
       <?php endforeach?>
-    </nav>
+    </nav></details>
     <div class="day-title"><h2>Jadwal pengembalian</h2>
     <?php if($selected):?><a href="?page=dashboard&amp;type=<?=$loanType?>">Semua tanggal</a><?php endif?></div>
     <?php if(!$dueSoon):?><p class="muted">Tidak ada jadwal pengembalian<?=$selected?' pada tanggal ini':''?>.</p><?php endif?>
@@ -308,25 +330,31 @@ $requests = $pdo->query("SELECT a.name,u.name borrower,l.status,l.loan_type".$lo
         <span class="pill <?=e($r['status'])?>"><?=e(status_label($r['status']))?></span>
       </a>
     <?php endforeach?>
-    <div class="stock">
-      <small>Ketersediaan aset</small><h2><?=(int)$assetsSummary['ready_count']?> dari <?=(int)$assetsSummary['total']?></h2>
-      barang siap dipinjam
-      <p><?=(int)$loanSummary['borrowed_count']?> dipinjam · <?=(int)$loanSummary['late_count']?> terlambat</p>
-      <?php if($assetsSummary['maintenance_count']):?><p><?=(int)$assetsSummary['maintenance_count']?> rusak atau dalam perawatan</p><?php endif?>
-      <a href="?page=catalog&amp;type=<?=$loanType?>">Lihat katalog →</a>
-    </div>
+    <details class="fly start"><summary class="primary">＋ Ajukan pinjaman</summary>
+    <div><a href="?page=request&amp;type=sementara">Sementara</a><a href="?page=request&amp;type=jangka_panjang">Jangka panjang</a></div>
+  </details>
   </section>
 </div>
 <?php elseif($page==='catalog'): $st=$pdo->prepare("SELECT * FROM assets WHERE loan_scope IN(?,'keduanya') ORDER BY name,asset_code");$st->execute([$loanType]);$q=$st;?><div class="section-tools"><h1>Katalog barang</h1><a class="primary" href="?page=request&amp;type=<?=$loanType?>">＋ Ajukan pinjaman</a></div>
 <div class="filters">
-  <label class="searchbox"><input type="search" aria-label="Cari barang" placeholder="Cari nama, kode, atau kategori" oninput="filterRows(this.value)"></label>
+  <label class="searchbox"><input type="search" value="<?=e($keyword)?>" aria-label="Cari barang" placeholder="Cari nama, kode, atau kategori" oninput="filterRows(this.value)"></label>
   <button type="button" class="filter" id="readyOnly" aria-pressed="false">Hanya yang tersedia</button>
 </div>
+<svg class="art-defs" width="0" height="0" aria-hidden="true">
+  <symbol id="laptop" viewBox="0 0 160 100"><rect x="21" y="6" width="118" height="80" rx="6" fill="#192e62"/><rect x="27" y="12" width="106" height="68" fill="#93bbff"/><path d="M27 80L78 29L111 65L133 43V80Z" fill="#436ae0"/><path d="M21 85H139L155 94H5Z" fill="#4562ac"/></symbol>
+  <symbol id="camera" viewBox="0 0 160 100"><rect x="14" y="25" width="132" height="68" rx="10" fill="#334d92"/><rect x="40" y="13" width="53" height="20" rx="5" fill="#334d92"/><circle cx="89" cy="59" r="30" fill="#a9c8ff"/><circle cx="89" cy="59" r="22" fill="#162957"/><circle cx="98" cy="52" r="7" fill="white"/></symbol>
+  <symbol id="projector" viewBox="0 0 160 100"><rect x="4" y="24" width="152" height="60" rx="13" fill="white" stroke="#334d92" stroke-width="6"/><path d="M22 42v24m10-24v24m10-24v24m10-24v24" stroke="#7797dc" stroke-width="5"/><circle cx="107" cy="54" r="34" fill="#192d62"/><circle cx="107" cy="54" r="24" fill="#6084ef"/><circle cx="107" cy="54" r="16" fill="#132957"/><circle cx="114" cy="47" r="6" fill="white"/></symbol>
+  <symbol id="box" viewBox="0 0 160 100"><path d="M32 26L80 3L128 26L80 50Z" fill="#7eaaff"/><path d="M32 26L80 50V97L32 73Z" fill="#4164c1"/><path d="M80 50L128 26V73L80 97Z" fill="#213d88"/><path d="M44 50L63 60" stroke="white" stroke-width="6"/></symbol>
+</svg>
 <div id="filterable">
 <?php foreach($q as $a):
   $ready=$a['availability']==='tersedia' && $a['condition_status']==='baik';
 ?>
   <article class="asset-line" data-available="<?=$ready?'yes':'no'?>">
+    <?php $itemText=$a['name'].' '.$a['category'];
+      $art=preg_match('/proyektor|projector/i',$itemText)?'projector':
+        (preg_match('/laptop|notebook/i',$itemText)?'laptop':(preg_match('/kamera|camera/i',$itemText)?'camera':'box')); ?>
+    <div class="asset-art"><svg aria-hidden="true" viewBox="0 0 160 100"><use href="#<?=$art?>"></use></svg></div>
     <code><?=e($a['asset_code'])?></code>
     <div><h3><?=e($a['name'])?></h3><small><?=e($a['category'])?> · <?=e(status_label($a['condition_status']))?></small></div>
     <span class="pill <?=$ready?'tersedia':'dipinjam'?>"><?=$ready?'Tersedia':($a['availability']==='tersedia'?'Tidak tersedia':e(status_label($a['availability'])))?></span>
@@ -376,4 +404,4 @@ $requests = $pdo->query("SELECT a.name,u.name borrower,l.status,l.loan_type".$lo
 <?php if((int)$account['id']!==(int)user()['id']):?><form method="post" onsubmit="return confirm('Hapus pengguna ini? Tindakan ini tidak dapat dibatalkan.')"><input type="hidden" name="csrf" value="<?=csrf()?>"><input type="hidden" name="action" value="delete_user"><input type="hidden" name="id" value="<?=(int)$account['id']?>"><button type="submit" class="reject">Hapus</button></form><?php endif?>
 </div></td></tr><?php endforeach?></tbody></table></div></section>
 <?php elseif($page==='reports'&&$isStaff): $types=$pdo->query('SELECT loan_type,COUNT(*) total FROM loans GROUP BY loan_type')->fetchAll();?><div class="section-tools"><div><h2>Laporan Peminjaman</h2><p>Ringkasan pemanfaatan aset sarana dan prasarana.</p></div><button class="primary" onclick="window.print()">▤ Cetak Laporan</button></div><form method="get" class="panel loan-form"><input type="hidden" name="page" value="reports"><div class="form-grid"><label>Dari tanggal mulai<input type="date" name="from" value="<?=e($reportFrom)?>"></label><label>Sampai tanggal mulai<input type="date" name="to" value="<?=e($reportTo)?>"></label><label>Jenis<select name="loan_type"><option value="">Semua</option><?php foreach(['sementara'=>'Sementara','jangka_panjang'=>'Jangka Panjang'] as $v=>$label):?><option value="<?=e($v)?>" <?=$reportType===$v?'selected':''?>><?=e($label)?></option><?php endforeach?></select></label><label>Status<select name="status"><option value="">Semua</option><?php foreach(['menunggu','disetujui','ditolak','dipinjam','terlambat','dikembalikan'] as $v):?><option value="<?=e($v)?>" <?=$reportStatus===$v?'selected':''?>><?=e(status_label($v))?></option><?php endforeach?></select></label><label>Unit<input name="unit" value="<?=e($reportUnit)?>"></label><label>Nama barang<input name="asset" value="<?=e($reportAsset)?>"></label></div><div class="form-actions"><button class="primary">Terapkan filter</button><a class="secondary" href="?<?=e(http_build_query(array_merge($_GET,['page'=>'reports','export'=>'csv'])))?>">Unduh CSV</a></div></form><section class="panel table-panel"><div class="panel-head"><h3>Hasil transaksi (<?=count($reportRows)?>)</h3></div><div class="table-wrap"><table><thead><tr><th>Nomor</th><th>Peminjam</th><th>Unit</th><th>Barang</th><th>Jenis</th><th>Mulai</th><th>Jatuh tempo</th><th>Status</th></tr></thead><tbody><?php foreach($reportRows as $row):?><tr><?php foreach($row as $cell):?><td><?=e($cell)?></td><?php endforeach?></tr><?php endforeach?></tbody></table></div></section><div class="report-grid"><article class="panel"><h3>Peminjaman menurut jenis</h3><p>Seluruh periode transaksi</p><div class="rank"><?php $i=1;foreach($types as $r):?><div><b><?=$i++?></b><span><?=e(status_label($r['loan_type']))?><small>Jenis peminjaman</small></span><strong><?=$r['total']?> transaksi</strong></div><?php endforeach?></div></article><article class="panel"><h3>Status aset</h3><p>Kondisi ketersediaan saat ini</p><div class="rank"><?php $i=1;foreach($pdo->query('SELECT availability,COUNT(*) total FROM assets GROUP BY availability') as $r):?><div><b><?=$i++?></b><span><?=e(status_label($r['availability']))?><small>Status unit</small></span><strong><?=$r['total']?> unit</strong></div><?php endforeach?></div></article></div>
-<?php else:?><section class="panel"><h2>Halaman tidak ditemukan</h2></section><?php endif?></main><script src="assets/app.js?v=20261219"></script></body></html>
+<?php else:?><section class="panel"><h2>Halaman tidak ditemukan</h2></section><?php endif?></main><script src="assets/app.js?v=20261219-blue1"></script></body></html>

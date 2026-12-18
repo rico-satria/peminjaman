@@ -11,7 +11,7 @@ function filterRows(query) {
   document.getElementById('noMatches').hidden = count > 0;
 }
 if (availability) {
-  filterRows('');
+  filterRows(document.querySelector('.filters input').value);
   availability.addEventListener('click', () => {
     const pressed = availability.getAttribute('aria-pressed') === 'true';
     availability.setAttribute('aria-pressed', String(!pressed));
@@ -65,3 +65,21 @@ document.querySelectorAll("[data-close-user-dialog]").forEach((button) => {
   button.addEventListener("click", () => button.closest("dialog")?.close());
 });
 
+
+const railButton = document.getElementById('railButton');
+if (railButton) {
+  const rail = railButton.closest('.rail');
+  function expandMenu(open) {
+    rail.classList.toggle('expanded', open);
+    railButton.setAttribute('aria-expanded', String(open));
+    railButton.setAttribute('aria-label', open ? 'Tutup menu' : 'Perluas menu');
+  }
+  railButton.addEventListener('click', () => expandMenu(!rail.classList.contains('expanded')));
+  document.addEventListener('click', e => { if (!rail.contains(e.target)) expandMenu(false); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && rail.classList.contains('expanded')) {
+      expandMenu(false);
+      railButton.focus();
+    }
+  });
+}
