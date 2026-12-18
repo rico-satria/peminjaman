@@ -1,22 +1,53 @@
-const availability = document.getElementById('readyOnly');
-function filterRows(query) {
-  const term = query.trim().toLocaleLowerCase('id-ID');
-  const onlyReady = availability.getAttribute('aria-pressed') === 'true';
-  let count = 0;
-  document.querySelectorAll('#filterable .asset-line').forEach(row => {
-    row.hidden = (onlyReady && row.dataset.available !== 'yes') ||
-      !row.textContent.toLocaleLowerCase('id-ID').includes(term);
-    if (!row.hidden) count++;
+const list = document.getElementById('filterable');
+if (list) {
+  const search = document.querySelector('.filters input');
+  const ready = document.getElementById('readyOnly');
+  const categories = document.querySelectorAll('.category-buttons button');
+  const select = document.getElementById('categorySelect');
+  const scope = document.getElementById('scope');
+  const pages = document.getElementById('pages');
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  const pageSize = scope ? 6 : 12;
+  const rows = Array.from(list.children, row => ({
+    row, text: (row.querySelector('div').textContent + ' ' + row.dataset.category).toLocaleLowerCase('id-ID')
+  }));
+  let currentPage = 0;
+  function show(page = 0) {
+    const term = search.value.trim().toLocaleLowerCase('id-ID');
+    const onlyReady = ready.getAttribute('aria-pressed') === 'true';
+    const category = select?.value || '';
+    categories.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.category === category)));
+    let count = 0;
+    rows.forEach(({row, text}) => {
+      const match = (!category || row.dataset.category === category) &&
+        (!onlyReady || row.dataset.available === 'yes') && text.includes(term);
+      row.hidden = !match || Math.floor(count / pageSize) !== page;
+      if (match) count++;
+    });
+    currentPage = page;
+    const total = Math.ceil(count / pageSize);
+    pages.hidden = total <= 1;
+    pages.querySelector('span').textContent = count ? (page + 1) + ' / ' + total : '';
+    prev.disabled = page === 0;
+    next.disabled = page + 1 >= total;
+    document.getElementById('noMatches').hidden = count > 0;
+  }
+  search.addEventListener('input', () => show());
+  ready.addEventListener('click', () => {
+    ready.setAttribute('aria-pressed', String(ready.getAttribute('aria-pressed') !== 'true'));
+    show();
   });
-  document.getElementById('noMatches').hidden = count > 0;
-}
-if (availability) {
-  filterRows(document.querySelector('.filters input').value);
-  availability.addEventListener('click', () => {
-    const pressed = availability.getAttribute('aria-pressed') === 'true';
-    availability.setAttribute('aria-pressed', String(!pressed));
-    filterRows(document.querySelector('.filters input').value);
+  categories.forEach(b => b.addEventListener('click', () => { select.value = b.dataset.category; show(); }));
+  select?.addEventListener('change', () => show());
+  scope?.addEventListener('change', () => {
+    const params = new URLSearchParams({page:'dashboard', type:scope.value});
+    if (search.value) params.set('q', search.value);
+    location.search = params.toString();
   });
+  prev.addEventListener('click', () => show(currentPage - 1));
+  next.addEventListener('click', () => show(currentPage + 1));
+  show();
 }
 
 document.addEventListener('click', event => {
@@ -66,20 +97,3 @@ document.querySelectorAll("[data-close-user-dialog]").forEach((button) => {
 });
 
 
-const railButton = document.getElementById('railButton');
-if (railButton) {
-  const rail = railButton.closest('.rail');
-  function expandMenu(open) {
-    rail.classList.toggle('expanded', open);
-    railButton.setAttribute('aria-expanded', String(open));
-    railButton.setAttribute('aria-label', open ? 'Tutup menu' : 'Perluas menu');
-  }
-  railButton.addEventListener('click', () => expandMenu(!rail.classList.contains('expanded')));
-  document.addEventListener('click', e => { if (!rail.contains(e.target)) expandMenu(false); });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && rail.classList.contains('expanded')) {
-      expandMenu(false);
-      railButton.focus();
-    }
-  });
-}

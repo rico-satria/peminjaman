@@ -25,9 +25,10 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 ?><!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Masuk · SMK SMTI Padang</title>
 <link rel="stylesheet" href="assets/style.css?v=20261013-warm2">
-<link rel="stylesheet" href="assets/dashboard.css?v=20261219-blue1">
+<link rel="stylesheet" href="assets/dashboard.css?v=20261219-projector1">
 </head><body class="signin">
-<main><aside><img src="assets/loan-art.svg" class="loan-art" alt=""><h2>Peminjaman Barang</h2><p>SMK SMTI Padang</p></aside><section>
+<main><section>
 <img src="assets/logo-smti-padang.png" alt="SMK SMTI Padang" width="54" height="54">
 <h1>Masuk</h1><p>Gunakan akun SMK SMTI Padang.</p>
-<?php if($error):?><div class="alert danger"><?=e($error)?></div><?php endif?><form method="post"><input type="hidden" name="csrf" value="<?=csrf()?>"><label>Nama pengguna<input name="username" autocomplete="username" required></label><label>Kata sandi<input type="password" name="password" autocomplete="current-password" required></label><button class="btn primary full">Masuk</button></form></section></main></body></html>
+<?php if($error):?><div class="alert danger"><?=e($error)?></div><?php endif?><form method="post"><input type="hidden" name="csrf" value="<?=csrf()?>"><label>Nama pengguna<input name="username" autocomplete="username" required></label><label>Kata sandi<input type="password" name="password" autocomplete="current-password" required></label><button class="btn primary full">Masuk</button></form></section><aside><h2>Peminjaman Barang</h2><p>SMK SMTI Padang</p>
+<img src="assets/loan-art.svg?v=projector1" alt="Proyektor"></aside></main></body></html>
